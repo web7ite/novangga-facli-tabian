@@ -52,27 +52,6 @@ cf.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(-1);if(e.key==='Arro
 cf.addEventListener('mouseenter',()=>{hv=1;rs()});cf.addEventListener('mouseleave',()=>{hv=0;rs()});
 new IntersectionObserver(es=>{vis=es[0].isIntersecting;rs()},{threshold:.3}).observe(cf);document.addEventListener('visibilitychange',rs);
 render();upd();rs()})();
-/* ===== SUARA PEMBUKA: piano lembut ~10 detik, sekali pada klik pertama ===== */
-(()=>{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;let ctx=null,fired=0;const EV=['pointerup','click','keydown','touchend'];
-const off=()=>EV.forEach(t=>removeEventListener(t,arm,true));
-const play=c=>{const t0=c.currentTime+.1,D=10.2,master=c.createGain(),bus=c.createGain(),lp=c.createBiquadFilter(),conv=c.createConvolver(),wet=c.createGain(),dry=c.createGain();
-master.gain.setValueAtTime(0,t0);master.gain.linearRampToValueAtTime(.42,t0+.5);master.gain.setValueAtTime(.42,t0+7.4);master.gain.linearRampToValueAtTime(0,t0+D);
-lp.type='lowpass';lp.frequency.value=3200;lp.Q.value=.3;
-const n=Math.floor(c.sampleRate*3.4),ir=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.8)}
-conv.buffer=ir;wet.gain.value=.42;dry.gain.value=.75;
-bus.connect(lp);lp.connect(dry);lp.connect(conv);conv.connect(wet);dry.connect(master);wet.connect(master);master.connect(c.destination);
-const P=[[1,1],[2,.45],[3,.24],[4,.13],[5,.07],[6,.035]];
-const note=(m,at,vel,dur)=>{const w=t0+at,f=440*Math.pow(2,(m-69)/12),g=c.createGain();g.gain.setValueAtTime(0,w);g.gain.linearRampToValueAtTime(.14*vel,w+.012);g.gain.exponentialRampToValueAtTime(.0001,w+dur);g.connect(bus);
-P.forEach(([k,a],i)=>{const o=c.createOscillator(),og=c.createGain();o.type='sine';o.frequency.value=f*k*(1+i*.0003);og.gain.setValueAtTime(a,w);og.gain.exponentialRampToValueAtTime(.0005,w+dur/(1+(k-1)*.7));o.connect(og);og.connect(g);o.start(w);o.stop(w+dur+.1)})};
-const arp=(at,ms,step,vel,dur)=>ms.forEach((m,i)=>note(m,at+i*step,vel*(1-i*.04),dur));
-arp(0,[48,55,59,64,67],.14,.9,5.2);note(76,1.15,.62,4.2);note(74,1.85,.5,3.6);
-arp(2.7,[45,52,55,60,64],.14,.85,5);note(72,3.75,.55,4);note(71,4.4,.45,3.4);
-arp(5.2,[41,48,57,64,69],.14,.85,4.6);note(76,6.15,.5,3.8);
-arp(7.3,[43,50,55,59,62],.12,.8,3.6);
-arp(8.3,[48,55,64,67,72],.16,.75,3.6);note(79,9.1,.42,2.6);
-setTimeout(()=>{try{c.close()}catch(e){}},(D+1.5)*1000)};
-function arm(){if(fired)return;try{ctx=ctx||new AC()}catch(e){off();return}const p=ctx.resume();(p&&p.then?p:Promise.resolve()).then(()=>{if(fired||ctx.state!=='running')return;fired=1;off();play(ctx)}).catch(()=>{})}
-EV.forEach(t=>addEventListener(t,arm,{capture:true}))})();
 /* tema */
 const th=$('#th');R.dataset.theme='dark';th.textContent='☾';
 th.onclick=()=>{const d=R.dataset.theme=='dark';R.dataset.theme=d?'':'dark';th.textContent=d?'☀':'☾'};
@@ -167,7 +146,7 @@ document.documentElement.addEventListener('mouseleave',()=>R.classList.remove('v
  for(let i=T.length-1;i>=0;i--){T[i].l-=.017;if(T[i].l<=0)T.splice(i,1)}
  for(let i=1;i<T.length;i++){const a=T[i-1],b=T[i];cx.strokeStyle=`rgba(255,255,255,${Math.min(a.l,b.l)})`;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}
  T.forEach(p=>{cx.fillStyle=`rgba(255,255,255,${p.l})`;cx.fillRect(p.x-2.5,p.y-2.5,5,5)});
- for(let i=M.length-1;i>=0;i--){const m=M[i],a=(now-m.t)/2400;if(a>1){M.splice(i,1);continue}const o=1-a;cx.strokeStyle=`rgba(255,255,255,${o})`;cx.fillStyle=`rgba(255,255,255,${o})`;cx.beginPath();cx.moveTo(m.x,m.y-9);cx.lineTo(m.x+8,m.y+6);cx.lineTo(m.x-8,m.y+6);cx.closePath();cx.stroke();cx.beginPath();cx.arc(m.x,m.y,a*80,0,6.283);cx.strokeStyle=`rgba(255,255,255,${o*.5})`;cx.stroke();cx.font='600 11px IBM Plex Sans,sans-serif';cx.fillText('BM-'+m.n,m.x+13,m.y-7)}
+ for(let i=M.length-1;i>=0;i--){const m=M[i],a=(now-m.t)/2400;if(a>1){M.splice(i,1);continue}const o=1-a;cx.strokeStyle=`rgba(255,255,255,${o})`;cx.fillStyle=`rgba(255,255,255,${o})`;cx.beginPath();cx.moveTo(m.x,m.y-9);cx.lineTo(m.x+8,m.y+6);cx.lineTo(m.x-8,m.y+6);cx.closePath();cx.stroke();cx.beginPath();cx.arc(m.x,m.y,Math.max(0,a*80),0,6.283);cx.strokeStyle=`rgba(255,255,255,${o*.5})`;cx.stroke();cx.font='600 11px IBM Plex Sans,sans-serif';cx.fillText('BM-'+m.n,m.x+13,m.y-7)}
  for(let i=S.length-1;i>=0;i--){const p=S[i];p.vy+=.12;p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.l-=.025;if(p.l<=0){S.splice(i,1);continue}cx.strokeStyle=`rgba(255,255,255,${p.l})`;cx.beginPath();cx.moveTo(p.x-p.vx*2.5,p.y-p.vy*2.5);cx.lineTo(p.x,p.y);cx.stroke()}
 })(performance.now());
 })();
